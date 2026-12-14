@@ -40,6 +40,9 @@ experiments, or non-free software; preserve that scope.
 
 - Place package modules under `huix/packages/` with matching module names,
   following the existing Scheme style and Guix packaging conventions.
+- Give each temporary package its own module named for that package; keep
+  closely related variants together. Record the upstream issue or pull
+  request and the condition for removing the module when the fix is available.
 - Check for an existing upstream package before introducing a new definition.
   Prefer reusing an exported package through inheritance when appropriate;
   document the reason for local differences and attribute any adapted code.

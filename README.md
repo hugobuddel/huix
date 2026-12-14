@@ -11,6 +11,27 @@ The packages here are either:
 
 Some package definitions might be maintained by agents, so please be aware of that in case that is important to you.
 
+## Temporary packages
+
+Each temporary package and its related variants live in a separate module so
+they can be removed together when the upstream fix becomes available.
+
+- [Icedove 153.9.0](huix/packages/icedove.scm): Ada Stevenson's update from
+  [Guix PR #13096](https://codeberg.org/guix/guix/pulls/13096), commit
+  `4ca759d2d727c8bb518b5fc2bd9eea8bd62ead71` in
+  `gnu/packages/gnuzilla.scm`. The module preserves the Guix notices and credits
+  Ada's update. It exports `icedove`, `icedove-minimal`, and `icedove-l10n`, and
+  requires Guix's matching IceCat `153.9.0-gnu1` source. Remove it once the Guix
+  revision used with Huix includes that PR or an equivalent fix for the
+  mismatched Icedove sources.
+
+To select Huix's Icedove explicitly when Guix also provides the package, run
+from this repository's root:
+
+```sh
+guix build -L . -e '(@ (huix packages icedove) icedove)'
+```
+
 ## License
 
 Huix's original code and documentation are free software: you can redistribute

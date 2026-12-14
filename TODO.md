@@ -5,8 +5,12 @@ The famous TODO that will be updated for a while and then go stale.
   to do it.
 - Self-host on vps?
 
+Temporary packages to retire:
+
+- Remove `huix/packages/icedove.scm` when the Guix revision used with Huix
+  includes https://codeberg.org/guix/guix/pulls/13096 or an equivalent fix.
+
 Packages to add:
 
-- Fixed icedove.
 - Fixed prismlauncher.
 - Hermes.
