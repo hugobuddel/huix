@@ -24,13 +24,35 @@ they can be removed together when the upstream fix becomes available.
   requires Guix's matching IceCat `153.9.0-gnu1` source. Remove it once the Guix
   revision used with Huix includes that PR or an equivalent fix for the
   mismatched Icedove sources.
+- [Prism Launcher](huix/packages/prismlauncher.scm): Hugo Buddelmeijer's SDL3
+  workaround for Minecraft 26.3 mouse capture, from
+  [commit 40635b3](https://gitlab.com/hugobuddel/guix-games/-/commit/40635b358e4707e7554b2edefffa0c892baa3857)
+  on `fix-mouse-in-minecraft-26.3`, tracked by
+  [games issue #83](https://gitlab.com/guix-gaming-channels/games/-/issues/83).
+  It inherits the games channel's package and adds the SDL3 preload while
+  preserving the source, licenses, and other build phases. Remove the module
+  when the games channel used with Huix includes an equivalent fix.
 
-To select Huix's Icedove explicitly when Guix also provides the package, run
-from this repository's root:
+To select Huix's packages explicitly when another channel also provides them,
+run from this repository's root:
 
 ```sh
 guix build -L . -e '(@ (huix packages icedove) icedove)'
+guix build -L . -e '(@ (huix packages prismlauncher) prismlauncher)'
 ```
+
+## Channel dependencies
+
+`.guix-channel` declares the upstream `guix-gaming-games` channel as a
+dependency, using its published introduction for signature verification.
+Guix resolves its `nonguix` and `guix-past` dependencies transitively. Guix
+itself already provides the base Icedove definitions used by this channel.
+
+The commands above use the channels in your current Guix. A local `-L .`
+does not fetch dependencies; they must already be available. When Huix is
+used as a channel, Guix resolves its declared dependencies during `guix pull`.
+If the Prism Launcher override is removed and no other module uses the games
+channel, remove its dependency from `.guix-channel` as well.
 
 ## License
 

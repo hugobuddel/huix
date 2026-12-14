@@ -9,8 +9,11 @@ Temporary packages to retire:
 
 - Remove `huix/packages/icedove.scm` when the Guix revision used with Huix
   includes https://codeberg.org/guix/guix/pulls/13096 or an equivalent fix.
+- Remove `huix/packages/prismlauncher.scm` when the games channel used with
+  Huix includes the Minecraft 26.3 mouse-capture fix tracked at
+  https://gitlab.com/guix-gaming-channels/games/-/issues/83. Also remove the
+  games dependency from `.guix-channel` if no other module needs it.
 
 Packages to add:
 
-- Fixed prismlauncher.
 - Hermes.

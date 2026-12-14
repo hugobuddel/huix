@@ -1,0 +1,16 @@
+;; Games channel introduction from readme.org at
+;; https://gitlab.com/guix-gaming-channels/games.git
+;; commit 5d344c4a2102b1e55dbd8c50099232d41f98a5ca.
+
+(channel
+ (version 0)
+ (dependencies
+  (channel
+   (name guix-gaming-games)
+   (url "https://gitlab.com/guix-gaming-channels/games.git")
+   (branch "master")
+   (introduction
+    (channel-introduction
+     (version 0)
+     (commit "c23d64f1b8cc086659f8781b27ab6c7314c5cca5")
+     (signer "50F3 3E2E 5B0C 3D90 0424  ABE8 9BDC F497 A4BB CC7F"))))))
