@@ -127,6 +127,13 @@ used as a channel, Guix resolves its declared dependencies during `guix pull`.
 If the Prism Launcher override is removed and no other module uses the games
 channel, remove its dependency from `.guix-channel` as well.
 
+## Editing in Emacs
+
+`.dir-locals.el` provides Guix's Scheme indentation rules, including package
+definitions and build phases. Accept the directory-local settings when Emacs
+prompts. For an already open Scheme buffer, run `M-x normal-mode` to load them,
+then use `C-x h` followed by `M-x indent-region` to indent the whole buffer.
+
 ## License
 
 Huix's original code and documentation are free software: you can redistribute

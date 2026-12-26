@@ -28,8 +28,8 @@
        (origin
          (method git-fetch)
          (uri (git-reference
-               (url "https://github.com/Mashpoe/c-hashmap")
-               (commit commit)))
+                (url "https://github.com/Mashpoe/c-hashmap")
+                (commit commit)))
          (file-name (git-file-name name version))
          (sha256
           (base32 "003b5287a1rlglmx94lp4i9fbiqpkhkxyi8adhpz2709xxiq8spi"))))

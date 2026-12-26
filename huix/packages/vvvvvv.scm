@@ -93,8 +93,8 @@ permission from the rights holders.")
        (method git-fetch)
        ;; All private libraries are unbundled; no submodules are needed.
        (uri (git-reference
-             (url "https://github.com/TerryCavanagh/VVVVVV")
-             (commit "2a4e1c1b15576adf9c1e2944393a7842baba7be7")))
+              (url "https://github.com/TerryCavanagh/VVVVVV")
+              (commit "2a4e1c1b15576adf9c1e2944393a7842baba7be7")))
        (file-name (git-file-name name version))
        (sha256
         (base32 "13m29vn6p056hkbw625yc89wwaf40fp8ppn5x66jvkjblm6fqv01"))

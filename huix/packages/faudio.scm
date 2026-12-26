@@ -29,8 +29,8 @@
      (origin
        (method git-fetch)
        (uri (git-reference
-             (url "https://github.com/FNA-XNA/FAudio")
-             (commit version)))
+              (url "https://github.com/FNA-XNA/FAudio")
+              (commit version)))
        (file-name (git-file-name name version))
        (sha256
         (base32 "0m849vmpxh1k0vpxwkm84kmwpvcsvfs030mcqz8giaxx7dlql6pc"))))

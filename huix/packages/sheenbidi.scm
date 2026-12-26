@@ -26,8 +26,8 @@
      (origin
        (method git-fetch)
        (uri (git-reference
-             (url "https://github.com/Tehreer/SheenBidi")
-             (commit (string-append "v" version))))
+              (url "https://github.com/Tehreer/SheenBidi")
+              (commit (string-append "v" version))))
        (file-name (git-file-name name version))
        (sha256
         (base32 "07y31lrvdj4xb4g9lyfln8bnxlx3siiadk0ri9fzcs5l2ys6v0kp"))))
