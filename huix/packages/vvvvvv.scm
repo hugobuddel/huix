@@ -122,10 +122,6 @@ permission from the rights holders.")
               ;; channel packages, without installing it system-wide.
               (copy-file (search-input-file inputs "src/stb_vorbis.h")
                          "desktop_version/src/stb_vorbis.h")
-              ;; Preserve the source tree root for installing credits later.
-              (substitute* "desktop_version/src/ReleaseVersion.h"
-                (("RELEASE_VERSION \"[^\"]*\"")
-                 (string-append "RELEASE_VERSION \"v" #$version "-huix\"")))
               ;; Upstream sets an origin-relative RPATH, which does not match
               ;; the Guix store layout. The build supplies a working RUNPATH
               ;; without an explicit CMAKE_INSTALL_RPATH.
@@ -162,12 +158,7 @@ permission from the rights holders.")
                 (for-each
                  (lambda (file)
                    (install-file (string-append root "/" file) doc))
-                 '("LICENSE.md" "License exceptions.md" "README.md"))
-                (call-with-output-file (string-append doc "/HUIX-BUILD.txt")
-                  (lambda (port)
-                    (display "Unofficial Huix build, based on the VVVVVV source code.
-VVVVVV is copyright Terry Cavanagh. See README.md for upstream credits.
-" port)))))))))
+                 '("LICENSE.md" "License exceptions.md" "README.md"))))))))
     (inputs (list c-hashmap
                   faudio
                   lodepng/c
