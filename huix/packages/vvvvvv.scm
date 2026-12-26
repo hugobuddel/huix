@@ -147,6 +147,8 @@ permission from the rights holders.")
                 (mkdir-p bin)
                 (install-file "VVVVVV" game)
                 (symlink "../libexec/vvvvvv/VVVVVV"
+                         (string-append bin "/VVVVVV"))
+                (symlink "../libexec/vvvvvv/VVVVVV"
                          (string-append bin "/vvvvvv"))
                 (symlink #$(file-append vvvvvv-data "/share/vvvvvv/data.zip")
                          (string-append game "/data.zip"))
