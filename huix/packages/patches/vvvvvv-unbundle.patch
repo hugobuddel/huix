@@ -1,0 +1,160 @@
+Use Guix system libraries in Huix build of VVVVVV master.
+Derived from upstream CMakeLists.txt by Ethan Lee and contributors; preserve its notices.
+Upstream: https://github.com/TerryCavanagh/VVVVVV/tree/master
+Huix changes remove bundled dependencies and link Guix libraries, including SDL3 PhysicsFS glue.
+Upstream source license: see huix/packages/patches/vvvvvv-LICENSE.md.
+
+--- a/desktop_version/CMakeLists.txt
++++ b/desktop_version/CMakeLists.txt
+@@ -132,7 +132,6 @@
+     src/VFormat.c
+     src/Vlogging.c
+     src/Xoshiro.c
+-    ../third_party/physfs/extras/physfssdl3.c
+ )
+ if(STEAM)
+     list(APPEND VVV_C_SRC src/SteamNetwork.c)
+@@ -184,26 +183,11 @@
+     target_include_directories(
+         VVVVVV PRIVATE
+         src
+-        ../third_party
+-        ../third_party/tinyxml2
+-        ../third_party/physfs/src
+-        ../third_party/physfs/extras
+-        ../third_party/lodepng
+-        ../third_party/c-hashmap
+-        ../third_party/FAudio/include
+-        ../third_party/FAudio/src
+-        ../third_party/SheenBidi/Headers
+     )
+ else()
+     target_include_directories(
+         VVVVVV PRIVATE
+         src
+-        ../third_party
+-        ../third_party/lodepng
+-        ../third_party/physfs/extras
+-        ../third_party/c-hashmap
+-        ../third_party/FAudio/src
+-        ../third_party/SheenBidi/Headers
+     )
+ endif()
+ 
+@@ -218,9 +202,6 @@
+     target_compile_definitions(VVVVVV PRIVATE -DGOG_NETWORK)
+ endif()
+ 
+-set(XML2_SRC
+-    ../third_party/tinyxml2/tinyxml2.cpp
+-)
+ set(FAUDIO_SRC
+     ../third_party/FAudio/src/FAudio.c
+     ../third_party/FAudio/src/FAudio_internal.c
+@@ -228,27 +209,7 @@
+     ../third_party/FAudio/src/FAudio_operationset.c
+     ../third_party/FAudio/src/FAudio_platform_sdl3.c
+ )
+-set(PFS_SRC
+-    ../third_party/physfs/src/physfs.c
+-    ../third_party/physfs/src/physfs_archiver_dir.c
+-    ../third_party/physfs/src/physfs_archiver_unpacked.c
+-    ../third_party/physfs/src/physfs_archiver_zip.c
+-    ../third_party/physfs/src/physfs_byteorder.c
+-    ../third_party/physfs/src/physfs_unicode.c
+-    ../third_party/physfs/src/physfs_platform_posix.c
+-    ../third_party/physfs/src/physfs_platform_unix.c
+-    ../third_party/physfs/src/physfs_platform_windows.c
+-    ../third_party/physfs/src/physfs_platform_haiku.cpp
+-    ../third_party/physfs/src/physfs_platform_android.c
+-)
+-if(APPLE)
+-    # Are you noticing a pattern with this Apple crap yet?
+-    set(PFS_SRC ${PFS_SRC} ../third_party/physfs/src/physfs_platform_apple.m)
+-endif()
+-set(PNG_SRC src/lodepng_wrapper.c)
+ set(PNG_DEF -DLODEPNG_NO_COMPILE_ALLOCATORS -DLODEPNG_NO_COMPILE_DISK)
+-set(CHM_SRC ../third_party/c-hashmap/map.c)
+-set(SBIDI_SRC ../third_party/SheenBidi/Source/SheenBidi.c)
+ 
+ if(NOT OFFICIAL_BUILD)
+     # Add interim commit hash and its date to the build
+@@ -348,57 +309,31 @@
+     set_source_files_properties(${CHM_SRC} PROPERTIES COMPILE_FLAGS -std=c99)
+ endif()
+ 
+-add_library(c-hashmap-static STATIC ${CHM_SRC})
+-
+-add_library(sheenbidi-static STATIC ${SBIDI_SRC})
+-
+-target_compile_definitions(sheenbidi-static PRIVATE
+-    -DSB_CONFIG_UNITY
+-)
+-target_include_directories(sheenbidi-static PRIVATE
+-    ../third_party/SheenBidi/Headers
+-)
+ 
+ if(BUNDLE_DEPENDENCIES)
+-    list(APPEND STATIC_LIBRARIES lodepng-static physfs-static tinyxml2-static c-hashmap-static faudio-static sheenbidi-static)
+-else()
+-    list(APPEND STATIC_LIBRARIES c-hashmap-static sheenbidi-static)
++    list(APPEND STATIC_LIBRARIES faudio-static)
++else()
++    
+ endif()
+ 
+ if(BUNDLE_DEPENDENCIES)
+-    add_library(lodepng-static STATIC ${PNG_SRC})
+-    target_compile_definitions(lodepng-static PRIVATE ${PNG_DEF})
+-    add_library(tinyxml2-static STATIC ${XML2_SRC})
+-    add_library(physfs-static STATIC ${PFS_SRC})
+-    target_compile_definitions(physfs-static PRIVATE
+-        -DPHYSFS_SUPPORTS_DEFAULT=0 -DPHYSFS_SUPPORTS_ZIP=1
+-    )
+-
+-   if(MSVC AND WINXP)
+-        target_compile_definitions(physfs-static PRIVATE -D_WIN32_WINNT=0x0501)
+-    endif()
+-
+-    add_library(faudio-static STATIC ${FAUDIO_SRC})
+-    target_include_directories(
+-        faudio-static PRIVATE
+-        ../third_party/FAudio/include
+-    )
+-    # Disable FAudio debug stuff in release mode. This needs a generator expression for CMake reasons(TM)
+-    target_compile_definitions(faudio-static
+-        PRIVATE
+-            $<$<CONFIG:Release>:FAUDIO_DISABLE_DEBUGCONFIGURATION>
+-            -DFAUDIO_SDL3_PLATFORM
+-    )
+-
+-    target_link_libraries(VVVVVV PUBLIC ${STATIC_LIBRARIES})
+-else()
+-    target_compile_definitions(VVVVVV PRIVATE
+-        ${PNG_DEF}
+-        -DSYSTEM_LODEPNG
+-    )
+-    target_link_libraries(VVVVVV PUBLIC ${STATIC_LIBRARIES} physfs tinyxml2 FAudio lodepng)
+-endif()
+-
++    message(FATAL_ERROR "Huix requires system dependencies")
++else()
++    target_compile_definitions(VVVVVV PRIVATE -DSYSTEM_LODEPNG)
++    find_path(PHYSFSSDL3_INCLUDE_DIR physfssdl3.h REQUIRED)
++    target_include_directories(VVVVVV PRIVATE ${PHYSFSSDL3_INCLUDE_DIR})
++    find_library(PHYSFSSDL3_LIBRARY NAMES physfssdl3 REQUIRED)
++    find_library(PHYSFS_LIBRARY NAMES physfs REQUIRED)
++    find_library(TINYXML2_LIBRARY NAMES tinyxml2 REQUIRED)
++    find_library(FAUDIO_LIBRARY NAMES FAudio REQUIRED)
++    find_library(LODEPNG_LIBRARY NAMES lodepng REQUIRED)
++    find_library(CHASHMAP_LIBRARY NAMES c-hashmap REQUIRED)
++    find_package(SheenBidi CONFIG REQUIRED)
++    target_link_libraries(VVVVVV PUBLIC
++        InterimVersion ${PHYSFS_LIBRARY} ${TINYXML2_LIBRARY} ${FAUDIO_LIBRARY}
++        ${LODEPNG_LIBRARY} ${CHASHMAP_LIBRARY}
++        ${PHYSFSSDL3_LIBRARY} SheenBidi::SheenBidi)
++endif()
+ 
+ if(MSVC)
+     # Statically link Microsoft's runtime library so end users don't have to install it (/MT)
+

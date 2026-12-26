@@ -93,8 +93,8 @@
   (origin
     (method hg-fetch)
     (uri (hg-reference
-          (url "https://hg.mozilla.org/releases/comm-esr153")
-          (changeset "4ece9c6f78bcb06ca1215873994a5cae37b7685b")))
+           (url "https://hg.mozilla.org/releases/comm-esr153")
+           (changeset "4ece9c6f78bcb06ca1215873994a5cae37b7685b")))
     (file-name (string-append "thunderbird-" %icedove-version "-checkout"))
     (sha256
      (base32
@@ -328,19 +328,19 @@
                         "ac_add_options --with-clang-path="
                         (search-input-file (or native-inputs inputs)
                                            "bin/clang") "\n"
-                        "ac_add_options --with-distribution-id=org.gnu\n"
-                        "ac_add_options --with-libclang-path="
-                        #$(this-package-native-input "clang") "/lib\n"
-                        "ac_add_options --with-system-bz2\n"
-                        "ac_add_options --with-system-icu\n"
-                        "ac_add_options --with-system-jpeg\n"
-                        "ac_add_options --with-system-libevent\n"
-                        "ac_add_options --with-system-nspr\n"
-                        "ac_add_options --with-system-nss\n"
-                        "ac_add_options --with-system-zlib\n"
-                        "ac_add_options --without-wasm-sandboxed-libraries\n"
-                        "mk_add_options MOZ_MAKE_FLAGS=-j"
-                        (number->string (parallel-job-count)) "\n"))))
+                                           "ac_add_options --with-distribution-id=org.gnu\n"
+                                           "ac_add_options --with-libclang-path="
+                                           #$(this-package-native-input "clang") "/lib\n"
+                                           "ac_add_options --with-system-bz2\n"
+                                           "ac_add_options --with-system-icu\n"
+                                           "ac_add_options --with-system-jpeg\n"
+                                           "ac_add_options --with-system-libevent\n"
+                                           "ac_add_options --with-system-nspr\n"
+                                           "ac_add_options --with-system-nss\n"
+                                           "ac_add_options --with-system-zlib\n"
+                                           "ac_add_options --without-wasm-sandboxed-libraries\n"
+                                           "mk_add_options MOZ_MAKE_FLAGS=-j"
+                                           (number->string (parallel-job-count)) "\n"))))
                   (display (getcwd))
                   (newline)
                   (display "mach configure")

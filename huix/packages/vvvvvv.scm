@@ -1,0 +1,190 @@
+;;; Huix --- Hugo's Guix channel
+;;; SPDX-License-Identifier: GPL-3.0-or-later
+;;;
+;;; Huix packaging adapts the upstream master desktop CMake build by Ethan Lee
+;;; and contributors: https://github.com/TerryCavanagh/VVVVVV/tree/master
+;;; Master snapshot: 2a4e1c1b15576adf9c1e2944393a7842baba7be7.
+;;;
+;;; Git checkout hash computed on 2026-12-14 from a clean, nonrecursive
+;;; detached checkout of Hugo's clone at the master commit, using:
+;;; guix hash -S nar -x CHECKOUT
+;;;
+;;; The asset checksum is published by MacPorts, games/VVVVVV/Portfile,
+;;; version 2.4.4 (maintainer i0ntempest), and FreeBSD games/vvvvvv/distinfo:
+;;; https://github.com/macports/macports-ports/blob/master/games/VVVVVV/Portfile
+;;; https://github.com/freebsd/freebsd-ports/blob/main/games/vvvvvv/distinfo
+;;; No package-definition code is copied from those ports.  The asset hash
+;;; was verified against the cached upstream archive on 2026-12-14.
+;;;
+;;; VVVVVV is copyright Terry Cavanagh; music is by Magnus Pålsson.  Its
+;;; source and assets have separate nonfree terms, unrelated to this module's
+;;; GPL license.  Keep upstream notices in installed files and data.zip intact.
+
+(define-module (huix packages vvvvvv)
+  #:use-module (gnu packages game-development)
+  #:use-module (gnu packages image)
+  #:use-module (gnu packages sdl)
+  #:use-module (gnu packages xml)
+  #:use-module (guix build-system cmake)
+  #:use-module (guix build-system copy)
+  #:use-module (guix gexp)
+  #:use-module (guix git-download)
+  #:use-module ((guix licenses) #:prefix license:)
+  #:use-module (guix packages)
+  #:use-module (huix packages c-hashmap)
+  #:use-module (huix packages faudio)
+  #:use-module (huix packages sheenbidi)
+  #:use-module (nonguix download)
+  #:use-module ((nonguix licenses) #:prefix non-license:))
+
+(define-public vvvvvv-data
+  (package
+    (name "vvvvvv-data")
+    ;; Upstream does not version this archive.  Its contents are hash-pinned.
+    (version "0")
+    (source
+     (origin
+       ;; Disable substitution of the download as well as the package output.
+       (method unredistributable-url-fetch)
+       (uri "https://thelettervsixtim.es/makeandplay/data.zip")
+       (file-name "vvvvvv-data.zip")
+       (sha256
+        (base32 "1sn0xj9n5b2h488lcjhnhkal11p3axkffdk1ynljsiznjjaq0ry7"))))
+    (build-system copy-build-system)
+    (arguments
+     (list
+      #:substitutable? #f
+      #:phases
+      #~(modify-phases %standard-phases
+          ;; PhysicsFS reads data.zip directly; do not extract or alter it.
+          (delete 'unpack)
+          (replace 'install
+            (lambda* (#:key source #:allow-other-keys)
+              (let ((data (string-append #$output "/share/vvvvvv"))
+                    (doc (string-append #$output "/share/doc/vvvvvv-data")))
+                (mkdir-p data)
+                (copy-file source (string-append data "/data.zip"))
+                (mkdir-p doc)
+                (call-with-output-file (string-append doc "/README")
+                  (lambda (port)
+                    (display "VVVVVV assets by Terry Cavanagh and contributors.
+Music by Magnus Pålsson.  Downloaded unchanged for personal use from:
+https://thelettervsixtim.es/makeandplay/data.zip
+Terms: https://thelettervsixtim.es/makeandplay/
+Do not redistribute the assets without the required permission.
+" port)))))))))
+    (home-page "https://thelettervsixtim.es/makeandplay/")
+    (synopsis "Graphics and music for VVVVVV")
+    (description
+     "This package provides the unmodified VVVVVV graphics and music archive
+offered with the Make and Play edition.  The archive is intended for personal
+use and is installed separately from the game engine.  Redistribution requires
+permission from the rights holders.")
+    (license
+     (non-license:undistributable
+      "https://thelettervsixtim.es/makeandplay/"))))
+
+(define-public vvvvvv
+  (package
+    (name "vvvvvv")
+    (version "2.5.0-0.2a4e1c1")
+    (source
+     (origin
+       (method git-fetch)
+       ;; All private libraries are unbundled; no submodules are needed.
+       (uri (git-reference
+              (url "https://github.com/TerryCavanagh/VVVVVV")
+              (commit "2a4e1c1b15576adf9c1e2944393a7842baba7be7")))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "13m29vn6p056hkbw625yc89wwaf40fp8ppn5x66jvkjblm6fqv01"))
+       (patches
+        (list
+         (local-file-absolute-file-name
+          (local-file "patches/vvvvvv-unbundle.patch"))))))
+    (build-system cmake-build-system)
+    (arguments
+     (list
+      #:substitutable? #f
+      #:tests? #f                       ;upstream defines no test target
+      #:configure-flags
+      #~(list "-DBUNDLE_DEPENDENCIES=OFF"
+              "-DOFFICIAL_BUILD=OFF"
+              "-DSTEAM=OFF"
+              "-DGOG=OFF"
+              "-DMAKEANDPLAY=OFF"       ;retain the main campaign
+              "-DGIT_FOUND=OFF")
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-before 'configure 'prepare-desktop-build
+            (lambda* (#:key inputs #:allow-other-keys)
+              ;; Reuse the header from the same FAudio source revision this
+              ;; channel packages, without installing it system-wide.
+              (copy-file (search-input-file inputs "src/stb_vorbis.h")
+                         "desktop_version/src/stb_vorbis.h")
+              ;; Upstream sets an origin-relative RPATH, which does not match
+              ;; the Guix store layout. The build supplies a working RUNPATH
+              ;; without an explicit CMAKE_INSTALL_RPATH.
+              (substitute* "desktop_version/CMakeLists.txt"
+                ;; Guix validates DT_RUNPATH, not the legacy DT_RPATH that
+                ;; this linker option forces, even with correct paths.
+                (("-Wl,--disable-new-dtags") "")
+                ;; CMAKE_SKIP_BUILD_RPATH
+                ;; CMAKE_BUILD_WITH_INSTALL_RPATH
+                ;; CMAKE_INSTALL_RPATH
+                ;; CMAKE_INSTALL_RPATH_USE_LINK_PATH
+                ((".*CMAKE_.*_RPATH.*") ""))
+              (chdir "desktop_version")))
+          (add-after 'install 'install-data-and-notices
+            (lambda _
+              ;; CMake has no install rule for the executable or game files.
+              ;; Install them together so VVVVVV finds resources beside itself.
+              (let* ((root "..")
+                     (game (string-append #$output "/libexec/vvvvvv"))
+                     (bin (string-append #$output "/bin"))
+                     (doc (string-append #$output "/share/doc/vvvvvv")))
+                (mkdir-p game)
+                (mkdir-p bin)
+                (install-file "VVVVVV" game)
+                (symlink "../libexec/vvvvvv/VVVVVV"
+                         (string-append bin "/VVVVVV"))
+                (symlink "../libexec/vvvvvv/VVVVVV"
+                         (string-append bin "/vvvvvv"))
+                (symlink #$(file-append vvvvvv-data "/share/vvvvvv/data.zip")
+                         (string-append game "/data.zip"))
+                (for-each
+                 (lambda (dir)
+                   (copy-recursively
+                    (string-append root "/desktop_version/" dir)
+                    (string-append game "/" dir)))
+                 '("fonts" "lang"))
+                (for-each
+                 (lambda (file)
+                   (install-file (string-append root "/" file) doc))
+                 '("LICENSE.md" "License exceptions.md" "README.md"))))))))
+    (inputs (list c-hashmap
+                  faudio
+                  lodepng/c
+                  physfs
+                  physfs-sdl3
+                  sdl3
+                  sheenbidi
+                  tinyxml2
+                  vvvvvv-data
+                  (package-source faudio))) ;for stb_vorbis.h
+    (home-page "https://thelettervsixtim.es/")
+    (synopsis "Gravity-flipping platform game")
+    (description
+     "VVVVVV is a platform game by Terry Cavanagh with music by Magnus
+Pålsson.  Instead of jumping, the player reverses gravity to explore a space
+station and rescue its crew.  This unofficial build includes the main campaign
+and uses the separately downloaded graphics and music for personal use.")
+    (license
+     (list
+      ;; The game engine and levels use VVVVVV's custom, non-free source
+      ;; license.  The copied stb_vorbis.h is dual-licensed Expat/public domain;
+      ;; this package records the public-domain option.  Game assets are in
+      ;; the separate, non-redistributable vvvvvv-data package.
+      (non-license:nonfree
+       "https://github.com/TerryCavanagh/VVVVVV/blob/master/LICENSE.md")
+      license:public-domain))))
