@@ -20,10 +20,11 @@
   #:use-module (guix utils))
 
 (define-public c-hashmap
-  (let ((commit "dedf70e0a769bc52a17a36da840d96770fc26d12"))
+  (let ((commit "dedf70e0a769bc52a17a36da840d96770fc26d12")
+        (revision "0"))
     (package
       (name "c-hashmap")
-      (version (git-version "0" "0" commit))
+      (version (git-version "0.0.0" revision commit))
       (source
        (origin
          (method git-fetch)
