@@ -50,8 +50,9 @@ guix build -L . -e '(@ (huix packages prismlauncher) prismlauncher)'
   entirely, and an accompanying patch replaces its private libraries with
   independent package inputs.
   The patch's original VVVVVV license is retained alongside it. The game
-  uses Guix FAudio. The recipe copies FAudio's matching `stb_vorbis.h` from
-  the pinned FAudio source input into the game source tree for compilation.
+  uses the temporary Huix FAudio 26.12 package, updated for SDL3 while the
+  Guix update is pending. The recipe copies FAudio's matching `stb_vorbis.h`
+  from the pinned FAudio source input into the game source tree for compilation.
 - `vvvvvv-data` downloads the unmodified `data.zip` from the official Make
   and Play site. The game depends on it and finds it automatically. Upstream
   does not version the archive, so this package uses version `0` and pins its
@@ -73,8 +74,10 @@ keeps a separate Scheme phase for the command/data symlinks, fonts, language
 files, and credits. Shared libraries carry notices in their own packages.
 The upstream FAudio source retains the notices for its stb_vorbis implementation.
 
-SDL3, PhysicsFS, TinyXML2, and FAudio come from Guix, as do the following two
-dependencies. Three additional free software packages are defined in Huix:
+SDL3, PhysicsFS, TinyXML2, `lodepng/c`, and `physfs-sdl3` come from Guix.
+FAudio 26.12 is temporarily packaged in Huix from the update proposed in
+[Guix pull request 13355](https://codeberg.org/guix/guix/pulls/13355). Huix
+also defines two other free software dependencies:
 
 | Component | Package | Definition |
 | --- | --- | --- |
@@ -82,6 +85,7 @@ dependencies. Three additional free software packages are defined in Huix:
 | Bidirectional text | `sheenbidi` 2.9.0 | [sheenbidi.scm](huix/packages/sheenbidi.scm) |
 | C hash map | `c-hashmap` at `dedf70e` | [c-hashmap.scm](huix/packages/c-hashmap.scm) |
 | SDL3 PhysicsFS integration | Guix `physfs-sdl3` | Guix `(gnu packages game-development)` |
+| SDL3 XAudio implementation | `faudio` 26.12 | [faudio.scm](huix/packages/faudio.scm), pending Guix PR 13355 |
 
 The Huix recipes fetch their sources from the original upstream projects,
 record the pinned commit and checksum provenance, and preserve the original
@@ -99,7 +103,7 @@ archive on 2026-12-14. The game and new dependencies use `git-fetch`.
 VVVVVV master resolves to
 `2a4e1c1b15576adf9c1e2944393a7842baba7be7`, with checkout hash
 `13m29vn6p056hkbw625yc89wwaf40fp8ppn5x66jvkjblm6fqv01`. VVVVVV takes
-`stb_vorbis.h` from the exact FAudio source revision used by Guix FAudio, without
+`stb_vorbis.h` from the exact FAudio source revision used by Huix FAudio, without
 adding the internal header to FAudio's installed interface. C-HashMap and
 SheenBidi use clean, nonrecursive checkout hashes recorded in their package
 files.

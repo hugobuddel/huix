@@ -21,7 +21,6 @@
 ;;; GPL license.  Keep upstream notices in installed files and data.zip intact.
 
 (define-module (huix packages vvvvvv)
-  #:use-module (gnu packages audio)
   #:use-module (gnu packages game-development)
   #:use-module (gnu packages image)
   #:use-module (gnu packages sdl)
@@ -33,6 +32,7 @@
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (guix packages)
   #:use-module (huix packages c-hashmap)
+  #:use-module (huix packages faudio)
   #:use-module (huix packages sheenbidi)
   #:use-module (nonguix download)
   #:use-module ((nonguix licenses) #:prefix non-license:))
@@ -137,8 +137,8 @@ permission from the rights holders.")
       #~(modify-phases %standard-phases
           (add-before 'configure 'prepare-desktop-build
             (lambda* (#:key inputs #:allow-other-keys)
-              ;; Reuse the header from the same FAudio source revision Guix
-              ;; packages, without installing this internal header system-wide.
+              ;; Reuse the header from the same FAudio source revision this
+              ;; channel packages, without installing it system-wide.
               (copy-file (search-input-file inputs "src/stb_vorbis.h")
                          "desktop_version/src/stb_vorbis.h")
               ;; Preserve the source tree root for installing credits later.

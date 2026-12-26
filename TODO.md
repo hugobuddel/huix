@@ -8,6 +8,9 @@ The famous TODO that will be updated for a while and then go stale.
 
 Temporary packages to retire:
 
+- Remove `huix/packages/faudio.scm` when Guix pull request
+  https://codeberg.org/guix/guix/pulls/13355 (or an equivalent FAudio 26.12
+  SDL3 update) is merged and the Guix revision used with Huix includes it.
 - Remove `huix/packages/icedove.scm` when the Guix revision used with Huix
   includes https://codeberg.org/guix/guix/pulls/13096 or an equivalent fix.
 - Remove `huix/packages/prismlauncher.scm` when the games channel used with
