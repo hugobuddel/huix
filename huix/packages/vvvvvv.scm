@@ -154,8 +154,9 @@ permission from the rights holders.")
                          (string-append game "/data.zip"))
                 (for-each
                  (lambda (dir)
-                   (copy-recursively (string-append root "/desktop_version/" dir)
-                                     (string-append game "/" dir)))
+                   (copy-recursively
+                    (string-append root "/desktop_version/" dir)
+                    (string-append game "/" dir)))
                  '("fonts" "lang"))
                 (for-each
                  (lambda (file)

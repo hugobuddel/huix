@@ -75,7 +75,8 @@ int main(void) {
                 (install-file "map.h"
                               (string-append #$output "/include/c-hashmap"))
                 (install-file "readme.md"
-                              (string-append #$output "/share/doc/c-hashmap")))))))
+                              (string-append #$output
+                                             "/share/doc/c-hashmap")))))))
       (home-page "https://github.com/Mashpoe/c-hashmap")
       (synopsis "Hash map library for C with binary keys")
       (description
