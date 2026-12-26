@@ -21,6 +21,7 @@
 ;;; GPL license.  Keep upstream notices in installed files and data.zip intact.
 
 (define-module (huix packages vvvvvv)
+  #:use-module (gnu packages audio)
   #:use-module (gnu packages game-development)
   #:use-module (gnu packages image)
   #:use-module (gnu packages sdl)
@@ -32,7 +33,6 @@
   #:use-module ((guix licenses) #:prefix license:)
   #:use-module (guix packages)
   #:use-module (huix packages c-hashmap)
-  #:use-module (huix packages faudio)
   #:use-module (huix packages sheenbidi)
   #:use-module (nonguix download)
   #:use-module ((nonguix licenses) #:prefix non-license:))
@@ -136,7 +136,11 @@ permission from the rights holders.")
       #:phases
       #~(modify-phases %standard-phases
           (add-before 'configure 'prepare-desktop-build
-            (lambda _
+            (lambda* (#:key inputs #:allow-other-keys)
+              ;; Reuse the header from the same FAudio source revision Guix
+              ;; packages, without installing this internal header system-wide.
+              (copy-file (search-input-file inputs "src/stb_vorbis.h")
+                         "desktop_version/src/stb_vorbis.h")
               ;; Preserve the source tree root for installing credits later.
               (substitute* "desktop_version/src/ReleaseVersion.h"
                 (("RELEASE_VERSION \"[^\"]*\"")
@@ -183,8 +187,19 @@ permission from the rights holders.")
                     (display "Unofficial Huix build, based on the VVVVVV source code.
 VVVVVV is copyright Terry Cavanagh. See README.md for upstream credits.
 " port)))))))))
-    (inputs (list c-hashmap faudio lodepng/c physfs physfs-sdl3
-                  sdl3 sheenbidi tinyxml2 vvvvvv-data))
+    ;; Once one input is explicitly named, Guix treats the whole list as
+    ;; name/value tuples.  Keep the package inputs named as well as the
+    ;; source-only input, which is consumed by prepare-desktop-build.
+    (inputs (list (list "c-hashmap" c-hashmap)
+                  (list "faudio" faudio)
+                  (list "lodepng/c" lodepng/c)
+                  (list "physfs" physfs)
+                  (list "physfs-sdl3" physfs-sdl3)
+                  (list "sdl3" sdl3)
+                  (list "sheenbidi" sheenbidi)
+                  (list "tinyxml2" tinyxml2)
+                  (list "vvvvvv-data" vvvvvv-data)
+                  (list "faudio-source" (package-source faudio))))
     (home-page "https://thelettervsixtim.es/")
     (synopsis "Gravity-flipping platform game")
     (description

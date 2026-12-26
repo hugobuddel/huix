@@ -50,8 +50,8 @@ guix build -L . -e '(@ (huix packages prismlauncher) prismlauncher)'
   entirely, and an accompanying patch replaces its private libraries with
   independent package inputs.
   The patch's original VVVVVV license is retained alongside it. The game
-  uses Huix FAudio, which builds against SDL3 and installs its matching
-  `stb_vorbis.h` for the game audio code.
+  uses Guix FAudio. The recipe copies FAudio's matching `stb_vorbis.h` from
+  the pinned FAudio source input into the game source tree for compilation.
 - `vvvvvv-data` downloads the unmodified `data.zip` from the official Make
   and Play site. The game depends on it and finds it automatically. Upstream
   does not version the archive, so this package uses version `0` and pins its
@@ -71,7 +71,7 @@ license notices, language files, and fonts.
 Upstream provides no install rules. Huix adds a rule for the executable and
 keeps a separate Scheme phase for the command/data symlinks, fonts, language
 files, and credits. Shared libraries carry notices in their own packages.
-FAudio carries the notices for its bundled stb_vorbis implementation.
+The upstream FAudio source retains the notices for its stb_vorbis implementation.
 
 SDL3, PhysicsFS, TinyXML2, and FAudio come from Guix, as do the following two
 dependencies. Three additional free software packages are defined in Huix:
@@ -83,10 +83,10 @@ dependencies. Three additional free software packages are defined in Huix:
 | C hash map | `c-hashmap` at `dedf70e` | [c-hashmap.scm](huix/packages/c-hashmap.scm) |
 | SDL3 PhysicsFS integration | Guix `physfs-sdl3` | Guix `(gnu packages game-development)` |
 
-The new recipes fetch their sources from the original upstream projects,
-record the pinned tag or commit and checksum provenance, and preserve the
-original licenses. The C-HashMap snapshot keeps the API used by VVVVVV.
-These free dependencies remain substitutable; the game and data do not.
+The Huix recipes fetch their sources from the original upstream projects,
+record the pinned commit and checksum provenance, and preserve the original
+licenses. The C-HashMap snapshot keeps the API used by VVVVVV. These free
+dependencies remain substitutable; the game and data do not.
 
 ```sh
 guix build -L . vvvvvv vvvvvv-data
@@ -98,8 +98,9 @@ are recorded in the module. It was independently recomputed against the cached
 archive on 2026-12-14. The game and new dependencies use `git-fetch`.
 VVVVVV master resolves to
 `2a4e1c1b15576adf9c1e2944393a7842baba7be7`, with checkout hash
-`13m29vn6p056hkbw625yc89wwaf40fp8ppn5x66jvkjblm6fqv01`. FAudio 26.12 builds
-against SDL3 and installs its `stb_vorbis.h` for consumers. C-HashMap and
+`13m29vn6p056hkbw625yc89wwaf40fp8ppn5x66jvkjblm6fqv01`. VVVVVV takes
+`stb_vorbis.h` from the exact FAudio source revision used by Guix FAudio, without
+adding the internal header to FAudio's installed interface. C-HashMap and
 SheenBidi use clean, nonrecursive checkout hashes recorded in their package
 files.
 
