@@ -91,7 +91,7 @@ permission from the rights holders.")
     (source
      (origin
        (method git-fetch)
-       ;; All private libraries are unbundled below; no submodules are needed.
+       ;; All private libraries are unbundled; no submodules are needed.
        (uri (git-reference
              (url "https://github.com/TerryCavanagh/VVVVVV")
              (commit "2a4e1c1b15576adf9c1e2944393a7842baba7be7")))
@@ -101,14 +101,7 @@ permission from the rights holders.")
        (patches
         (list
          (local-file-absolute-file-name
-          (local-file "patches/vvvvvv-unbundle.patch"))))
-       (modules '((guix build utils)))
-       (snippet
-        #~(begin
-            (use-modules (guix build utils))
-            (delete-file-recursively "third_party")
-            (delete-file "desktop_version/src/lodepng_wrapper.c")
-))))
+          (local-file "patches/vvvvvv-unbundle.patch"))))))
     (build-system cmake-build-system)
     (arguments
      (list
@@ -140,10 +133,11 @@ permission from the rights holders.")
                 ;; Guix validates DT_RUNPATH, not the legacy DT_RPATH that
                 ;; this linker option forces, even with correct paths.
                 (("-Wl,--disable-new-dtags") "")
-                (((string-append
-                   "[sS][eE][tT]\\(CMAKE_(SKIP_BUILD_RPATH|BUILD_WITH_INSTALL_RPATH|"
-                   "INSTALL_RPATH|INSTALL_RPATH_USE_LINK_PATH) [^\n]*\\)\n"))
-                 ""))
+                ;; CMAKE_SKIP_BUILD_RPATH
+                ;; CMAKE_BUILD_WITH_INSTALL_RPATH
+                ;; CMAKE_INSTALL_RPATH
+                ;; CMAKE_INSTALL_RPATH_USE_LINK_PATH
+                ((".*CMAKE_.*_RPATH.*") ""))
               (chdir "desktop_version")))
           (add-after 'install 'install-data-and-notices
             (lambda _
