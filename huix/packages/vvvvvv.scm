@@ -120,19 +120,7 @@ permission from the rights holders.")
               "-DSTEAM=OFF"
               "-DGOG=OFF"
               "-DMAKEANDPLAY=OFF"       ;retain the main campaign
-              "-DGIT_FOUND=OFF"
-              "-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON"
-              (string-append "-DCMAKE_CXX_FLAGS=-I"
-                             #$(this-package-input "faudio") "/include")
-              (string-append "-DCMAKE_INSTALL_RPATH="
-                             #$(file-append sdl3 "/lib") ";"
-                             #$(file-append physfs "/lib") ";"
-                             #$(file-append tinyxml2 "/lib") ";"
-                             #$(file-append faudio "/lib") ";"
-                             #$(file-append lodepng/c "/lib") ";"
-                             #$(file-append c-hashmap "/lib") ";"
-                             #$(file-append physfs-sdl3 "/lib") ";"
-                             #$(file-append sheenbidi "/lib")))
+              "-DGIT_FOUND=OFF")
       #:phases
       #~(modify-phases %standard-phases
           (add-before 'configure 'prepare-desktop-build
@@ -145,8 +133,9 @@ permission from the rights holders.")
               (substitute* "desktop_version/src/ReleaseVersion.h"
                 (("RELEASE_VERSION \"[^\"]*\"")
                  (string-append "RELEASE_VERSION \"v" #$version "-huix\"")))
-              ;; Upstream overrides the CMake cache with a relative RPATH.
-              ;; Use immutable Guix library paths instead.
+              ;; Upstream sets an origin-relative RPATH, which does not match
+              ;; the Guix store layout. The build supplies a working RUNPATH
+              ;; without an explicit CMAKE_INSTALL_RPATH.
               (substitute* "desktop_version/CMakeLists.txt"
                 ;; Guix validates DT_RUNPATH, not the legacy DT_RPATH that
                 ;; this linker option forces, even with correct paths.
