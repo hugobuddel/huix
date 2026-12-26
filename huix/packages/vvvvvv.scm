@@ -187,19 +187,16 @@ permission from the rights holders.")
                     (display "Unofficial Huix build, based on the VVVVVV source code.
 VVVVVV is copyright Terry Cavanagh. See README.md for upstream credits.
 " port)))))))))
-    ;; Once one input is explicitly named, Guix treats the whole list as
-    ;; name/value tuples.  Keep the package inputs named as well as the
-    ;; source-only input, which is consumed by prepare-desktop-build.
-    (inputs (list (list "c-hashmap" c-hashmap)
-                  (list "faudio" faudio)
-                  (list "lodepng/c" lodepng/c)
-                  (list "physfs" physfs)
-                  (list "physfs-sdl3" physfs-sdl3)
-                  (list "sdl3" sdl3)
-                  (list "sheenbidi" sheenbidi)
-                  (list "tinyxml2" tinyxml2)
-                  (list "vvvvvv-data" vvvvvv-data)
-                  (list "faudio-source" (package-source faudio))))
+    (inputs (list c-hashmap
+                  faudio
+                  lodepng/c
+                  physfs
+                  physfs-sdl3
+                  sdl3
+                  sheenbidi
+                  tinyxml2
+                  vvvvvv-data
+                  (package-source faudio))) ;for stb_vorbis.h
     (home-page "https://thelettervsixtim.es/")
     (synopsis "Gravity-flipping platform game")
     (description
