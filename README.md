@@ -69,9 +69,9 @@ personal use unless you have the required permission. The installed game
 identifies itself as an unofficial Huix build and retains upstream credits,
 license notices, language files, and fonts.
 
-Upstream provides no install rules. Huix adds a rule for the executable and
-keeps a separate Scheme phase for the command/data symlinks, fonts, language
-files, and credits. Shared libraries carry notices in their own packages.
+Upstream provides no install rules. Huix installs the executable in its
+post-install phase, alongside the data symlink, fonts, language files, and
+credits. Shared libraries carry notices in their own packages.
 The upstream FAudio source retains the notices for its stb_vorbis implementation.
 
 SDL3, PhysicsFS, TinyXML2, `lodepng/c`, and `physfs-sdl3` come from Guix.

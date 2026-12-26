@@ -144,20 +144,18 @@ permission from the rights holders.")
                    "[sS][eE][tT]\\(CMAKE_(SKIP_BUILD_RPATH|BUILD_WITH_INSTALL_RPATH|"
                    "INSTALL_RPATH|INSTALL_RPATH_USE_LINK_PATH) [^\n]*\\)\n"))
                  ""))
-              (let ((port (open-file "desktop_version/CMakeLists.txt" "a")))
-                (display "\ninstall(TARGETS VVVVVV RUNTIME DESTINATION libexec/vvvvvv)\n"
-                         port)
-                (close-port port))
               (chdir "desktop_version")))
           (add-after 'install 'install-data-and-notices
             (lambda _
-              ;; Upstream has no resource install rules.  The CMake rule
-              ;; above installs the executable; these files go beside it.
+              ;; CMake has no install rule for the executable or game files.
+              ;; Install them together so VVVVVV finds resources beside itself.
               (let* ((root "..")
                      (game (string-append #$output "/libexec/vvvvvv"))
                      (bin (string-append #$output "/bin"))
                      (doc (string-append #$output "/share/doc/vvvvvv")))
+                (mkdir-p game)
                 (mkdir-p bin)
+                (install-file "VVVVVV" game)
                 (symlink "../libexec/vvvvvv/VVVVVV"
                          (string-append bin "/vvvvvv"))
                 (symlink #$(file-append vvvvvv-data "/share/vvvvvv/data.zip")
@@ -195,6 +193,10 @@ station and rescue its crew.  This unofficial build includes the main campaign
 and uses the separately downloaded graphics and music for personal use.")
     (license
      (list
+      ;; The game engine and levels use VVVVVV's custom, non-free source
+      ;; license.  The copied stb_vorbis.h is dual-licensed Expat/public domain;
+      ;; this package records the public-domain option.  Game assets are in
+      ;; the separate, non-redistributable vvvvvv-data package.
       (non-license:nonfree
        "https://github.com/TerryCavanagh/VVVVVV/blob/master/LICENSE.md")
       license:public-domain))))
